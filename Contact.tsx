@@ -36,26 +36,80 @@ const Contact: React.FC = () => {
     }));
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setStatus('loading');
-    setErrorMessage('');
+ const handleSubmit = async (e: FormEvent) => {
+  e.preventDefault();
+  setStatus('loading');
+  setErrorMessage('');
 
-    // Use environment variables (set in Vercel dashboard with NEXT_PUBLIC_ prefix)
-    const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || import.meta.env.VITE_EMAILJS_SERVICE_ID || '';
-    const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || import.meta.env.VITE_EMAILJS_TEMPLATE_ID || '';
-    const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '';
+  // FIXED: AI Studio/Vite + Vercel - VITE_ first, then NEXT_PUBLIC_
+  const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || '';
+  const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || '';
+  const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || '';
 
-    const templateParams = {
-      to_email: 'shakir@unityprocessing.com',
-      company_name: formData.companyName || 'Not provided',
-      contact_name: formData.contactName || 'Not provided',
-      reply_to: formData.email || 'Not provided',
-      phone_number: formData.phone || 'Not provided',
-      product_interest: formData.productInterest || 'Not specified',
-      quantity: formData.quantity || 'Not specified',
-      message_details: formData.details || 'No additional details',
+  // CRITICAL DEBUG - Shows EXACTLY what's loading
+  console.log('🔍 ENV DEBUG:', {
+    VITE_SERVICE: import.meta.env.VITE_EMAILJS_SERVICE_ID ? '✅' : '❌',
+    NEXT_SERVICE: process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID ? '✅' : '❌',
+    final_service: SERVICE_ID ? SERVICE_ID.slice(0,8)+'...' : 'MISSING',
+    final_template: TEMPLATE_ID ? TEMPLATE_ID.slice(0,8)+'...' : 'MISSING',
+    final_key: PUBLIC_KEY ? PUBLIC_KEY.slice(0,8)+'...' : 'MISSING'
+  });
+
+  const templateParams = {
+    to_email: 'shakir@unityprocessing.com',
+    company_name: formData.companyName || 'Not provided',
+    contact_name: formData.contactName || 'Not provided',
+    reply_to: formData.email || 'Not provided',
+    phone_number: formData.phone || 'Not provided',
+    product_interest: formData.productInterest || 'Not specified',
+    quantity: formData.quantity || 'Not specified',
+    message_details: formData.details || 'No additional details',
+  };
+
+  // Validation with detailed error
+  if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
+    const debugInfo = {
+      has_vite_service: !!import.meta.env.VITE_EMAILJS_SERVICE_ID,
+      has_next_service: !!process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,
+      has_vite_template: !!import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+      has_next_template: !!process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,
+      has_vite_key: !!import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+      has_next_key: !!process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
     };
+    const error = `EmailJS config missing. Debug: ${JSON.stringify(debugInfo)}`;
+    console.error(error);
+    setErrorMessage('EmailJS config missing. Check Vercel env vars (see console)');
+    setStatus('error');
+    return;
+  }
+
+  if (!formData.companyName || !formData.contactName || !formData.email || !formData.productInterest) {
+    setErrorMessage('Please fill all required fields.');
+    setStatus('error');
+    return;
+  }
+
+  console.log('🚀 Sending:', { service: SERVICE_ID.slice(0,8)+'...', templateParams });
+
+  try {
+    await emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams, PUBLIC_KEY);
+    console.log('✅ SUCCESS - Shakir gets email!');
+    setStatus('success');
+    setFormData({
+      companyName: '', contactName: '', email: '', phone: '',
+      productInterest: '', quantity: '', details: ''
+    });
+    setTimeout(() => setStatus('idle'), 5000);
+  } catch (error: any) {
+    console.error('❌ EmailJS Error:', error);
+    let userError = 'Submission failed. Please try again.';
+    if (error.status === 400) userError = 'Invalid Service/Template ID';
+    if (error.status === 401) userError = 'Invalid Public Key';
+    if (error.text) userError = `Server: ${error.text}`;
+    setErrorMessage(userError);
+    setStatus('error');
+  }
+};
 
     // Validation
     if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
