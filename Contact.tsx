@@ -28,31 +28,21 @@ const Contact: React.FC = () => {
   const [status, setStatus] = useState<FormStatus>('idle');
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
- const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {  // ← ASYNC KEYWORD REQUIRED!
   e.preventDefault();
   setStatus('loading');
   setErrorMessage('');
 
-  // FIXED: AI Studio/Vite + Vercel - VITE_ first, then NEXT_PUBLIC_
+  // Vite/AI Studio + Vercel fix - VITE_ first
   const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || '';
   const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || '';
   const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || '';
 
-  // CRITICAL DEBUG - Shows EXACTLY what's loading
+  // DEBUG - Shows exactly what's working
   console.log('🔍 ENV DEBUG:', {
     VITE_SERVICE: import.meta.env.VITE_EMAILJS_SERVICE_ID ? '✅' : '❌',
     NEXT_SERVICE: process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID ? '✅' : '❌',
-    final_service: SERVICE_ID ? SERVICE_ID.slice(0,8)+'...' : 'MISSING',
-    final_template: TEMPLATE_ID ? TEMPLATE_ID.slice(0,8)+'...' : 'MISSING',
-    final_key: PUBLIC_KEY ? PUBLIC_KEY.slice(0,8)+'...' : 'MISSING'
+    final_service: SERVICE_ID ? SERVICE_ID.slice(0,8)+'...' : 'MISSING'
   });
 
   const templateParams = {
@@ -65,6 +55,37 @@ const Contact: React.FC = () => {
     quantity: formData.quantity || 'Not specified',
     message_details: formData.details || 'No additional details',
   };
+
+  if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
+    setErrorMessage('EmailJS config missing. Check Vercel env vars (F12 console)');
+    setStatus('error');
+    return;
+  }
+
+  if (!formData.companyName || !formData.contactName || !formData.email || !formData.productInterest) {
+    setErrorMessage('Please fill all required fields.');
+    setStatus('error');
+    return;
+  }
+
+  try {
+    await emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams, PUBLIC_KEY);  // ← This line needs ASYNC!
+    console.log('✅ SUCCESS - Shakir gets email!');
+    setStatus('success');
+    setFormData({
+      companyName: '', contactName: '', email: '', phone: '',
+      productInterest: '', quantity: '', details: ''
+    });
+    setTimeout(() => setStatus('idle'), 5000);
+  } catch (error: any) {
+    console.error('❌ EmailJS Error:', error);
+    let userError = 'Submission failed.';
+    if (error.status === 400) userError = 'Invalid Service/Template ID';
+    if (error.status === 401) userError = 'Invalid Public Key';
+    setErrorMessage(userError);
+    setStatus('error');
+  }
+};
 
   // Validation with detailed error
   if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
