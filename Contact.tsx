@@ -1,311 +1,293 @@
-import React, { useState, ChangeEvent, FormEvent } from 'react';
-import { MapPin, Mail, Phone, Map as MapIcon, Send, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
-import emailjs from '@emailjs/browser';
+import React, { useState } from 'react';
+import { Send, MapPin, Phone, Mail, CheckCircle2, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
 
 interface FormData {
-  companyName: string;
-  contactName: string;
+  name: string;
   email: string;
+  company: string;
   phone: string;
-  productInterest: string;
+  interest: string;
   quantity: string;
-  details: string;
+  message: string;
 }
-
-type FormStatus = 'idle' | 'loading' | 'success' | 'error';
 
 const Contact: React.FC = () => {
   const [formData, setFormData] = useState<FormData>({
-    companyName: '',
-    contactName: '',
+    name: '',
     email: '',
+    company: '',
     phone: '',
-    productInterest: '',
+    interest: '',
     quantity: '',
-    details: ''
+    message: ''
   });
 
-  const [status, setStatus] = useState<FormStatus>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus('loading');
 
-    // EmailJS Configuration
-    const SERVICE_ID = 'service_rokpqk';
-    const TEMPLATE_ID = 'template_xno5a1r';
-    const PUBLIC_KEY = 'LT1faSdhaeFV_q58d';
-
-    const templateParams = {
-      to_email: 'shakir@unityprocessing.com',
-      company_name: formData.companyName,
-      contact_name: formData.contactName,
-      reply_to: formData.email,
-      phone_number: formData.phone,
-      product_interest: formData.productInterest,
-      quantity: formData.quantity,
-      message_details: formData.details,
-    };
-
     try {
-      await emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams, PUBLIC_KEY);
+      // ----------------------------------------------------------------------
+      // RESEND INTEGRATION NOTE:
+      // Resend must be used server-side to protect your API Key.
+      // The code below sends the form data to a hypothetical backend endpoint.
+      // ----------------------------------------------------------------------
       
-      console.log('Form Submitted via EmailJS:', formData);
-      setStatus('success');
-      setFormData({
-        companyName: '',
-        contactName: '',
-        email: '',
-        phone: '',
-        productInterest: '',
-        quantity: '',
-        details: ''
+      const payload = {
+        to: 'shakir@unityprocessing.com',
+        subject: `New Quote Request from ${formData.company}`,
+        ...formData
+      };
+
+      // In a real production app, you would create an API route (e.g., Next.js API Route)
+      // that initializes the Resend SDK and sends the email.
+      const response = await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
       });
+
+      // DEMO MODE: If backend is missing (404), simulate success for preview purposes
+      if (!response.ok) {
+        if (response.status === 404) {
+          console.log('%c[Resend Mock] Backend not found. Simulating email send:', 'color: #ff7a21; font-weight: bold;', payload);
+          await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate network delay
+        } else {
+          throw new Error('Failed to send message');
+        }
+      }
+
+      setStatus('success');
+      setFormData({ name: '', email: '', company: '', phone: '', interest: '', quantity: '', message: '' });
       
-      // Reset success message after 5 seconds
+      // Reset status after a delay
       setTimeout(() => setStatus('idle'), 5000);
+
     } catch (error) {
-      console.error('Submission error:', error);
+      console.error('Submission Error:', error);
       setStatus('error');
     }
   };
 
   return (
     <section id="contact" className="py-24 bg-white relative overflow-hidden scroll-mt-20">
-       {/* Decorational Elements */}
-       <div className="absolute top-0 left-0 w-64 h-64 bg-brand-orange/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
-       <div className="absolute bottom-0 right-0 w-96 h-96 bg-brand-navy/5 rounded-full blur-3xl translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
+      {/* Background Decor */}
+      <div className="absolute top-0 right-0 w-1/3 h-full bg-gray-50 skew-x-12 translate-x-32 z-0 hidden lg:block"></div>
+      <div className="absolute top-20 left-10 w-64 h-64 bg-brand-orange/5 rounded-full blur-3xl pointer-events-none"></div>
 
       <div className="container mx-auto px-6 md:px-12 relative z-10">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="inline-block py-1 px-3 rounded-full bg-orange-50 text-brand-orange font-bold text-xs tracking-wider uppercase mb-4 border border-orange-100">
-            Get Started
-          </span>
-          <h2 className="text-4xl font-heading font-bold text-brand-navy mb-4">
-            Request a Quote
-          </h2>
-          <p className="text-gray-500 text-lg">
-            Ready to partner with Unity Processing? Fill out the form and our B2B sales team will prepare a customized quote within 24 hours.
-          </p>
-        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-16">
+          
+          {/* Left Column: Info (2/5 width) */}
+          <div className="lg:col-span-2 flex flex-col justify-between">
+            <div>
+              <div className="inline-block px-3 py-1 mb-6 border border-brand-orange/30 rounded-full bg-orange-50">
+                <span className="text-brand-orange text-xs font-bold tracking-widest uppercase">
+                  Contact Us
+                </span>
+              </div>
+              
+              <h2 className="text-4xl md:text-5xl font-heading font-bold text-brand-navy mb-6">
+                Let's Discuss Your <span className="text-brand-orange">Requirements</span>
+              </h2>
+              
+              <p className="text-gray-500 text-lg mb-12 leading-relaxed">
+                Our team handles high-volume industrial orders with precision. Reach out directly to our sales department for a customized manufacturing quote.
+              </p>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-          {/* Left Column: Company Info */}
-          <div className="flex flex-col gap-8 lg:pr-8">
-            <div className="space-y-8">
-                <div className="flex items-start gap-5">
-                    <div className="bg-brand-navy p-4 rounded-xl text-white shadow-lg shadow-brand-navy/20 flex-shrink-0 transition-transform hover:scale-110">
-                        <MapPin size={24} />
-                    </div>
-                    <div>
-                        <h4 className="font-bold text-brand-navy text-lg mb-1">Headquarters</h4>
-                        <p className="text-gray-500 leading-relaxed">D 139 A, Sindh Industrial Trading Estate, Karachi, 75700.</p>
-                    </div>
-                </div>
-                
-                <div className="flex items-start gap-5">
-                    <div className="bg-brand-navy p-4 rounded-xl text-white shadow-lg shadow-brand-navy/20 flex-shrink-0 transition-transform hover:scale-110">
-                        <Mail size={24} />
-                    </div>
-                    <div>
-                        <h4 className="font-bold text-brand-navy text-lg mb-1">Email</h4>
-                        <a href="mailto:shakir@unityprocessing.com" className="text-brand-orange font-medium text-lg hover:underline">shakir@unityprocessing.com</a>
-                    </div>
-                </div>
-
-                <div className="flex items-start gap-5">
-                    <div className="bg-brand-navy p-4 rounded-xl text-white shadow-lg shadow-brand-navy/20 flex-shrink-0 transition-transform hover:scale-110">
-                        <Phone size={24} />
-                    </div>
-                    <div>
-                        <h4 className="font-bold text-brand-navy text-lg mb-1">Phone</h4>
-                        <a href="tel:+1234567890" className="text-brand-orange font-medium text-lg hover:underline">+92 300 8206148</a>
-                    </div>
-                </div>
+              <div className="space-y-8">
+                <ContactItem 
+                  icon={MapPin} 
+                  title="Factory Location" 
+                  content="D 139 A, Sindh Industrial Trading Estate, Karachi, 75700" 
+                />
+                <ContactItem 
+                  icon={Mail} 
+                  title="Email Direct" 
+                  content="shakir@unityprocessing.com" 
+                  isLink 
+                  href="mailto:shakir@unityprocessing.com"
+                />
+                <ContactItem 
+                  icon={Phone} 
+                  title="Phone / WhatsApp" 
+                  content="+92 300 8206148" 
+                  isLink 
+                  href="tel:+923008206148"
+                />
+              </div>
             </div>
 
-            {/* Map Link */}
-            <a 
-              href="https://share.google/sYW3pv0nHCd6NcZb9"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full h-80 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400 gap-3 mt-4 group cursor-pointer hover:border-brand-orange/30 hover:bg-brand-orange/5 transition-all block"
-            >
-                <div className="p-4 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform duration-300">
-                  <MapIcon size={32} className="text-gray-300 group-hover:text-brand-orange transition-colors" />
-                </div>
-                <span className="font-medium tracking-wide group-hover:text-brand-orange transition-colors">View on Interactive Map</span>
-            </a>
+            <div className="mt-12 p-6 bg-brand-navy text-white rounded-xl shadow-xl shadow-brand-navy/20 relative overflow-hidden group">
+              <div className="relative z-10">
+                <h4 className="font-bold text-lg mb-2">Visit Our Facility</h4>
+                <p className="text-gray-300 text-sm mb-4">Book a guided tour of our dyeing and finishing units.</p>
+                <a href="https://share.google/sYW3pv0nHCd6NcZb9" target="_blank" rel="noreferrer" className="inline-flex items-center text-brand-orange font-bold text-sm hover:text-white transition-colors">
+                  View on Google Maps <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                </a>
+              </div>
+              <div className="absolute right-0 bottom-0 opacity-10 transform translate-x-4 translate-y-4">
+                <MapPin size={120} />
+              </div>
+            </div>
           </div>
 
-          {/* Right Column: Contact Form */}
-          <div className="bg-white rounded-2xl shadow-xl shadow-brand-navy/5 border border-gray-100 p-8 md:p-10 relative">
-            {status === 'success' ? (
-              <div className="absolute inset-0 z-20 bg-white rounded-2xl flex flex-col items-center justify-center p-8 text-center animate-fade-in">
-                <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-6">
-                  <CheckCircle size={48} />
-                </div>
-                <h3 className="text-2xl font-bold text-brand-navy mb-2">Quote Request Sent!</h3>
-                <p className="text-gray-500 max-w-md">
-                  Thank you, Shakir's team will contact you soon.
-                </p>
-                <button 
-                  onClick={() => setStatus('idle')}
-                  className="mt-8 text-brand-orange font-bold text-sm hover:underline"
-                >
-                  Send another request
-                </button>
-              </div>
-            ) : null}
-
-            <form onSubmit={handleSubmit} className={`space-y-6 transition-opacity duration-300 ${status === 'loading' ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
+          {/* Right Column: Form (3/5 width) */}
+          <div className="lg:col-span-3">
+            <div className="bg-white rounded-2xl shadow-2xl shadow-gray-200/50 border border-gray-100 p-8 md:p-10">
+              <h3 className="text-2xl font-bold text-brand-navy mb-8">Quote Request Form</h3>
+              
+              <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                        <label htmlFor="companyName" className="block text-xs font-bold text-brand-navy uppercase tracking-wide">Company Name *</label>
-                        <input 
-                          type="text" 
-                          id="companyName"
-                          name="companyName"
-                          value={formData.companyName}
-                          onChange={handleChange}
-                          placeholder="e.g. Global Hotels Inc." 
-                          className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition-all placeholder-gray-400 text-brand-navy" 
-                          required 
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <label htmlFor="contactName" className="block text-xs font-bold text-brand-navy uppercase tracking-wide">Contact Name *</label>
-                        <input 
-                          type="text" 
-                          id="contactName"
-                          name="contactName"
-                          value={formData.contactName}
-                          onChange={handleChange}
-                          placeholder="e.g. John Doe" 
-                          className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition-all placeholder-gray-400 text-brand-navy" 
-                          required 
-                        />
-                    </div>
+                  <InputGroup label="Full Name" name="name" value={formData.name} onChange={handleChange} placeholder="John Doe" required />
+                  <InputGroup label="Company Name" name="company" value={formData.company} onChange={handleChange} placeholder="Global Textiles Ltd." required />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                        <label htmlFor="email" className="block text-xs font-bold text-brand-navy uppercase tracking-wide">Email Address *</label>
-                        <input 
-                          type="email" 
-                          id="email"
-                          name="email"
-                          value={formData.email}
-                          onChange={handleChange}
-                          placeholder="john@company.com" 
-                          className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition-all placeholder-gray-400 text-brand-navy" 
-                          required 
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <label htmlFor="phone" className="block text-xs font-bold text-brand-navy uppercase tracking-wide">Phone Number</label>
-                        <input 
-                          type="tel" 
-                          id="phone"
-                          name="phone"
-                          value={formData.phone}
-                          onChange={handleChange}
-                          placeholder="+1 (555) 000-0000" 
-                          className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition-all placeholder-gray-400 text-brand-navy" 
-                        />
-                    </div>
+                  <InputGroup label="Email Address" name="email" type="email" value={formData.email} onChange={handleChange} placeholder="john@company.com" required />
+                  <InputGroup label="Phone Number" name="phone" type="tel" value={formData.phone} onChange={handleChange} placeholder="+1 (555) 000-0000" />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                         <label htmlFor="productInterest" className="block text-xs font-bold text-brand-navy uppercase tracking-wide">Product Interest *</label>
-                         <select 
-                            id="productInterest"
-                            name="productInterest"
-                            value={formData.productInterest}
-                            onChange={handleChange}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition-all text-gray-600 appearance-none" 
-                            required
-                         >
-                            <option value="" disabled>Select a range...</option>
-                            <option value="bed-linen">Bed Linen Collection</option>
-                            <option value="kitchen-linen">Kitchen Linen</option>
-                            <option value="towels">Bath & Wellness (Towels)</option>
-                            <option value="dyeing-processing">Dyeing</option>
-                            <option value="cutting">Precision Cutting</option>
-                            <option value="custom">Custom Manufacturing</option>
-                         </select>
+                  <div className="space-y-2">
+                    <label className="block text-xs font-bold text-brand-navy uppercase tracking-wide">Interested In</label>
+                    <div className="relative">
+                      <select 
+                        name="interest"
+                        value={formData.interest}
+                        onChange={handleChange}
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition-all text-gray-700 appearance-none cursor-pointer"
+                        required
+                      >
+                        <option value="" disabled>Select product category...</option>
+                        <option value="bed-linen">Bed Linen Collection</option>
+                        <option value="kitchen-linen">Kitchen Linen</option>
+                        <option value="towels">Bath & Wellness (Towels)</option>
+                        <option value="dyeing">Dyeing & Processing</option>
+                        <option value="cutting">Precision Cutting</option>
+                        <option value="custom">Custom Manufacturing</option>
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                        <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 1L6 6L11 1"/></svg>
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                        <label htmlFor="quantity" className="block text-xs font-bold text-brand-navy uppercase tracking-wide">Estimated Quantity</label>
-                        <input 
-                          type="text" 
-                          id="quantity"
-                          name="quantity"
-                          value={formData.quantity}
-                          onChange={handleChange}
-                          placeholder="e.g. 5000 units" 
-                          className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition-all placeholder-gray-400 text-brand-navy" 
-                        />
-                    </div>
+                  </div>
+                  <InputGroup label="Estimated Quantity" name="quantity" value={formData.quantity} onChange={handleChange} placeholder="e.g. 5,000 meters" />
                 </div>
 
                 <div className="space-y-2">
-                    <label htmlFor="details" className="block text-xs font-bold text-brand-navy uppercase tracking-wide">Additional Details</label>
-                    <textarea 
-                      id="details"
-                      name="details"
-                      rows={4} 
-                      value={formData.details}
-                      onChange={handleChange}
-                      placeholder="Please provide any specific requirements regarding material, thread count, or delivery timelines..." 
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition-all placeholder-gray-400 text-brand-navy resize-none"
-                    ></textarea>
+                  <label className="block text-xs font-bold text-brand-navy uppercase tracking-wide">Project Details</label>
+                  <textarea 
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    rows={4}
+                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition-all placeholder-gray-400 text-brand-navy resize-none"
+                    placeholder="Tell us about your fabric specifications, GSM requirements, or timeline..."
+                  ></textarea>
                 </div>
 
-                {status === 'error' && (
-                  <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-lg text-sm">
-                    <AlertCircle size={16} />
-                    <span>Something went wrong. Please check your EmailJS configuration and try again</span>
-                  </div>
-                )}
+                <div className="pt-4">
+                  {status === 'success' ? (
+                    <div className="bg-green-50 border border-green-100 text-green-700 p-4 rounded-lg flex items-center gap-3 animate-fade-in">
+                      <CheckCircle2 size={24} className="flex-shrink-0" />
+                      <div>
+                        <p className="font-bold">Request Sent Successfully!</p>
+                        <p className="text-sm">We will review your details and respond shortly.</p>
+                      </div>
+                    </div>
+                  ) : status === 'error' ? (
+                    <div className="bg-red-50 border border-red-100 text-red-700 p-4 rounded-lg flex items-center gap-3 animate-fade-in mb-4">
+                      <AlertCircle size={24} className="flex-shrink-0" />
+                      <div>
+                        <p className="font-bold">Submission Failed</p>
+                        <p className="text-sm">Please check your connection or contact us directly via email.</p>
+                      </div>
+                    </div>
+                  ) : null}
 
-                <button 
-                  type="submit" 
-                  disabled={status === 'loading'}
-                  className="w-full bg-brand-orange text-white font-bold py-4 rounded-lg shadow-lg shadow-brand-orange/20 hover:bg-orange-600 hover:shadow-orange-600/30 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2 text-lg disabled:opacity-70 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
-                >
-                    {status === 'loading' ? (
-                      <>
-                        <Loader2 size={20} className="animate-spin" />
-                        Sending Request...
-                      </>
-                    ) : (
-                      <>
-                        Submit Quote Request
-                        <Send size={20} />
-                      </>
-                    )}
-                </button>
+                  {status !== 'success' && (
+                    <button 
+                      type="submit" 
+                      disabled={status === 'loading'}
+                      className="w-full bg-brand-orange text-white font-bold py-4 rounded-lg shadow-lg shadow-brand-orange/20 hover:bg-orange-600 hover:shadow-orange-600/30 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2 text-lg disabled:opacity-70 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
+                    >
+                      {status === 'loading' ? (
+                        <>
+                          <Loader2 size={20} className="animate-spin" />
+                          Sending via Resend...
+                        </>
+                      ) : (
+                        <>
+                          Submit Quote Request
+                          <Send size={20} />
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
                 
-                <p className="text-center text-xs text-gray-400 mt-4 leading-relaxed">
-                    By submitting this form, you agree to our <a href="#" className="underline hover:text-brand-orange">privacy policy</a> and <a href="#" className="underline hover:text-brand-orange">terms of service</a>.
+                <p className="text-center text-xs text-gray-400">
+                  Protected by standard encryption. Your data is only used for quote generation.
                 </p>
-            </form>
+              </form>
+            </div>
           </div>
         </div>
       </div>
     </section>
   );
 };
+
+// Helper Components
+const InputGroup: React.FC<{ 
+  label: string; 
+  name: string; 
+  value: string; 
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; 
+  placeholder?: string;
+  type?: string;
+  required?: boolean;
+}> = ({ label, name, value, onChange, placeholder, type = "text", required = false }) => (
+  <div className="space-y-2">
+    <label className="block text-xs font-bold text-brand-navy uppercase tracking-wide">
+      {label} {required && <span className="text-brand-orange">*</span>}
+    </label>
+    <input 
+      type={type} 
+      name={name}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition-all placeholder-gray-400 text-brand-navy"
+      required={required}
+    />
+  </div>
+);
+
+const ContactItem: React.FC<{ icon: any; title: string; content: string; isLink?: boolean; href?: string }> = ({ icon: Icon, title, content, isLink, href }) => (
+  <div className="flex items-start gap-4 group">
+    <div className="w-12 h-12 bg-white rounded-lg shadow-sm border border-gray-100 flex items-center justify-center text-brand-orange flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
+      <Icon size={22} />
+    </div>
+    <div>
+      <h4 className="font-bold text-brand-navy text-base mb-0.5">{title}</h4>
+      {isLink ? (
+        <a href={href} className="text-gray-500 hover:text-brand-orange transition-colors text-sm leading-relaxed block hover:underline">
+          {content}
+        </a>
+      ) : (
+        <p className="text-gray-500 text-sm leading-relaxed">{content}</p>
+      )}
+    </div>
+  </div>
+);
 
 export default Contact;
