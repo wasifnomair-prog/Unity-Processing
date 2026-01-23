@@ -39,17 +39,10 @@ const Contact: React.FC = () => {
     e.preventDefault();
     setStatus('loading');
 
-    // Get EmailJS configuration from environment variables
-    const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-    const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-    const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-
-    // Validate that all required environment variables are present
-    if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
-      console.error('EmailJS configuration missing. Check Vercel environment variables.');
-      setStatus('error');
-      return;
-    }
+    // EmailJS Configuration
+    const SERVICE_ID = 'service_rokpqk';
+    const TEMPLATE_ID = 'template_xno5a1r';
+    const PUBLIC_KEY = 'LT1faSdhaeFV_q58d';
 
     const templateParams = {
       to_email: 'shakir@unityprocessing.com',
@@ -135,7 +128,7 @@ const Contact: React.FC = () => {
                     </div>
                     <div>
                         <h4 className="font-bold text-brand-navy text-lg mb-1">Phone</h4>
-                        <a href="tel:+923008206148" className="text-brand-orange font-medium text-lg hover:underline">+92 300 8206148</a>
+                        <a href="tel:+1234567890" className="text-brand-orange font-medium text-lg hover:underline">+92 300 8206148</a>
                     </div>
                 </div>
             </div>
@@ -282,7 +275,7 @@ const Contact: React.FC = () => {
                 {status === 'error' && (
                   <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-lg text-sm">
                     <AlertCircle size={16} />
-                    <span>Something went wrong. Please check your EmailJS configuration and try again.</span>
+                    <span>Something went wrong. Please check your EmailJS configuration and try again</span>
                   </div>
                 )}
 
