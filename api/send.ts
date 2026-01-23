@@ -24,7 +24,7 @@ export default async function handler(
     }
 
     const { data, error } = await resend.emails.send({
-      from: 'Unity Processing <onboarding@resend.dev>', // Use your verified domain here in production
+      from: 'Unity Processing <unityprocessing@unityprocessing.com>', // Use your verified domain here in production
       to: ['shakir@unityprocessing.com'],
       reply_to: email,
       subject: `New Quote Request from ${company}`,
